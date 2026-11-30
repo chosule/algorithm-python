@@ -33,8 +33,23 @@ from utils.test_helper import TestCase, run_tests  # noqa: E402
 
 
 def solution(moves):
-    pass  # TODO: 여기에 코드를 작성하세요
+    x = 0
+    y = 0
 
+    for m in range(len(moves)):
+        if moves[m] == "U":
+            y += 1
+        elif moves[m] == "D":
+            y -= 1
+        elif moves[m] == "L":
+            x -= 1
+        else:
+            x += 1
+
+    if x == 0 and y == 0:
+        return True
+    else:
+        return False
 
 test_cases = [
     TestCase(name="LeetCode 예제 1", input=("UD",), expected=True),
