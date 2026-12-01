@@ -37,7 +37,22 @@ from utils.test_helper import TestCase, run_tests  # noqa: E402
 
 
 def solution(s):
-    pass  # TODO: 여기에 코드를 작성하세요
+    number = { "I":1,"V":5,"X":10, "L":50, "C":100, "D":500, "M":1000}
+    result = 0
+    last = 0
+    for v in range(len(s)-1):
+        left = s[v]
+        right = s[v+1]
+
+        if number[left] < number[right]:
+            result -= number[left]
+        else:
+            result += number[left]
+        
+
+    return result + number[s[-1]]
+        
+        
 
 
 test_cases = [
