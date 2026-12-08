@@ -35,7 +35,23 @@ from utils.test_helper import TestCase, run_tests  # noqa: E402
 
 
 def solution(matrix):
-    pass  # TODO: 여기에 코드를 작성하세요
+    for i in range(len(matrix)):
+        for j in range(len(matrix)):
+            # print(f"--> {matrix[i][j]}")
+            if j < i:
+                tem = matrix[i][j]
+                matrix[i][j] = matrix[j][i]
+                matrix[j][i] = tem
+
+        # print(f"{matrix[i]}")  
+
+
+    for v in matrix:
+        v.reverse()
+
+    
+    return matrix
+    print("?",matrix)
 
 
 test_cases = [

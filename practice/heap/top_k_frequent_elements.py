@@ -44,6 +44,7 @@ def solution(nums, k):
     result= []
     r =[]
     for v, i in count.items():
+        print(f"v:{v} i:{i}")
         heapq.heappush(result,(i,-v))
 
     for i in range(len(result) - k):

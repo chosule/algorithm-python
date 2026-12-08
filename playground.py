@@ -5,12 +5,10 @@ from collections import deque
 
 
 t = [1,2,3,4,5]
-queue = deque(t)
 
-for i in range(len(t)):
-  v = t.pop()
-  print("지워진값이뭐지?",v)
-    
+t.insert(0,0)
 
+# print(t)
 
-print(t)
+first, *ddd = [1, 2, 3,4,5,6,7]
+print(f"rest -> {ddd} , first -> {first}")               # [2, 3]
