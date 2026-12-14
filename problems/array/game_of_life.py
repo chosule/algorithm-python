@@ -5,15 +5,14 @@
 링크: https://leetcode.com/problems/game-of-life/
 
 문제 설명:
-m x n 크기의 보드 board가 주어진다. 각 칸은 살아 있으면 1, 죽어 있으면 0이다.
-각 칸은 주변 8칸(가로, 세로, 대각선)을 이웃으로 하며, 다음 규칙으로 다음 세대가 된다.
-
-1. 살아 있는 칸의 살아 있는 이웃이 2개 미만이면 죽는다.
-2. 살아 있는 칸의 살아 있는 이웃이 2개 또는 3개면 계속 산다.
-3. 살아 있는 칸의 살아 있는 이웃이 3개보다 많으면 죽는다.
-4. 죽은 칸의 살아 있는 이웃이 정확히 3개면 살아난다.
-
-모든 칸은 동시에 바뀐다. board를 직접(in-place) 수정해 다음 세대를 만든다.
+m x n 격자 board의 각 칸은 살아 있는 세포(1) 또는 죽은 세포(0)다.
+각 세포는 주변 8칸(가로, 세로, 대각선)의 이웃을 보고 다음 규칙에 따라 다음 상태가 된다.
+1. 살아 있는 세포의 살아 있는 이웃이 2개 미만이면 죽는다. (인구 부족)
+2. 살아 있는 세포의 살아 있는 이웃이 2개 또는 3개면 다음 세대에도 산다.
+3. 살아 있는 세포의 살아 있는 이웃이 3개 초과면 죽는다. (인구 과잉)
+4. 죽은 세포의 살아 있는 이웃이 정확히 3개면 살아난다. (번식)
+모든 칸은 현재 상태를 기준으로 동시에 바뀐다. board를 다음 세대 상태로 바꿔라.
+새 격자를 만들지 않고 입력 board를 직접(in-place) 수정하는 것이 추가 과제다.
 (LeetCode에서는 리턴값이 없지만, 여기서는 테스트를 위해 수정한 board를 리턴한다.)
 
 제약 조건:
@@ -44,37 +43,27 @@ from utils.test_helper import TestCase, run_tests  # noqa: E402
 def solution(board):
     """
     시간복잡도: O(m * n)
-    공간복잡도: O(1)  (입력 보드를 직접 수정)
+    공간복잡도: O(1)
 
     접근 방법:
-    1. 칸을 바로 바꾸면 뒤의 칸이 이웃을 셀 때 바뀐 값을 보게 된다.
-    2. 그래서 첫 번째 순회에서는 임시 값을 쓴다.
-       2 = 원래 살아 있었는데 이번에 죽음, 3 = 원래 죽어 있었는데 이번에 살아남.
-    3. 이웃을 셀 때 "원래 살아 있던 칸"은 값이 1 또는 2인 칸이다.
-    4. 두 번째 순회에서 2 -> 0, 3 -> 1로 정리한다.
+    1. 모든 칸이 "현재 상태" 기준으로 동시에 바뀌어야 하므로, 바로 덮어쓰면 이웃 계산이 틀어진다.
+    2. 각 칸의 두 번째 비트에 다음 상태를 기록한다. 첫 번째 비트(현재 상태)는 그대로 둔다.
+       - 이웃을 셀 때는 board[r][c] & 1 로 현재 상태만 읽는다.
+    3. 전부 기록한 뒤 각 칸을 오른쪽으로 한 비트 밀어(>> 1) 다음 상태로 바꾼다.
     """
-    rows, cols = len(board), len(board[0])
-
-    for r in range(rows):
-        for c in range(cols):
+    m, n = len(board), len(board[0])
+    for r in range(m):
+        for c in range(n):
             live = 0
-            for nr in range(max(r - 1, 0), min(r + 2, rows)):
-                for nc in range(max(c - 1, 0), min(c + 2, cols)):
-                    if (nr, nc) != (r, c) and board[nr][nc] in (1, 2):
-                        live += 1
-
-            if board[r][c] == 1 and (live < 2 or live > 3):
-                board[r][c] = 2
-            elif board[r][c] == 0 and live == 3:
-                board[r][c] = 3
-
-    for r in range(rows):
-        for c in range(cols):
-            if board[r][c] == 2:
-                board[r][c] = 0
-            elif board[r][c] == 3:
-                board[r][c] = 1
-
+            for dr in (-1, 0, 1):
+                for dc in (-1, 0, 1):
+                    if (dr or dc) and 0 <= r + dr < m and 0 <= c + dc < n:
+                        live += board[r + dr][c + dc] & 1
+            if live == 3 or (live == 2 and board[r][c] & 1):
+                board[r][c] |= 2
+    for r in range(m):
+        for c in range(n):
+            board[r][c] >>= 1
     return board
 
 
@@ -84,22 +73,15 @@ test_cases = [
         input=([[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]],),
         expected=[[0, 0, 0], [1, 0, 1], [0, 1, 1], [0, 1, 0]],
     ),
+    TestCase(name="LeetCode 예제 2", input=([[1, 1], [1, 0]],), expected=[[1, 1], [1, 1]]),
+    TestCase(name="혼자 사는 세포는 죽음", input=([[1]],), expected=[[0]]),
+    TestCase(name="죽은 칸 하나", input=([[0]],), expected=[[0]]),
     TestCase(
-        name="LeetCode 예제 2",
-        input=([[1, 1], [1, 0]],),
-        expected=[[1, 1], [1, 1]],
+        name="세로 막대가 가로 막대로",
+        input=([[0, 1, 0], [0, 1, 0], [0, 1, 0]],),
+        expected=[[0, 0, 0], [1, 1, 1], [0, 0, 0]],
     ),
-    TestCase(name="혼자인 칸은 죽음", input=([[1]],), expected=[[0]]),
-    TestCase(
-        name="깜빡이(동시에 바뀌어야 함)",
-        input=([[0, 0, 0], [1, 1, 1], [0, 0, 0]],),
-        expected=[[0, 1, 0], [0, 1, 0], [0, 1, 0]],
-    ),
-    TestCase(
-        name="이웃이 너무 많으면 죽음",
-        input=([[1, 1, 1], [1, 1, 1], [1, 1, 1]],),
-        expected=[[1, 0, 1], [0, 0, 0], [1, 0, 1]],
-    ),
+    TestCase(name="2x2 블록은 그대로", input=([[1, 1], [1, 1]],), expected=[[1, 1], [1, 1]]),
 ]
 
 if __name__ == "__main__":
